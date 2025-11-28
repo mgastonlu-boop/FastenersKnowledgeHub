@@ -238,8 +238,7 @@ def main():
         st.session_state.generated_post = ""
     
     with st.sidebar:
-        st.image("https://img.icons8.com/color/96/000000/nut.png", width=80)
-        st.markdown("### Rose Holm")
+        st.image("rose_holm_logo.png", width=150)
         st.markdown("---")
         
         language = st.radio(
