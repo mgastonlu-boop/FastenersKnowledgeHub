@@ -146,32 +146,152 @@ Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
         return []
 
 
-def search_web(topic: str) -> str:
-    """Search for technical information using DuckDuckGo."""
-    search_query = f"{topic} technical engineering fasteners bolts"
+def search_web(topic: str) -> tuple:
+    """Search for academic and professional technical information."""
+    # Search with academic/professional terms
+    academic_searches = [
+        f'"{topic}" ISO standard engineering journal',
+        f'"{topic}" technical specification research paper',
+        f'"{topic}" academic fasteners standards certification',
+        f'"{topic}" industry best practices professional'
+    ]
     
     try:
-        with DDGS() as ddgs:
-            results = list(ddgs.text(search_query, max_results=5))
-            
         context_parts = []
-        sources = []
-        for r in results:
-            context_parts.append(f"- {r.get('title', '')}: {r.get('body', '')}")
-            if r.get('href'):
-                sources.append(r.get('href'))
+        sources_info = []
         
-        return '\n'.join(context_parts), sources
+        for search_query in academic_searches:
+            with DDGS() as ddgs:
+                results = list(ddgs.text(search_query, max_results=3))
+            
+            for r in results:
+                title = r.get('title', '')
+                body = r.get('body', '')
+                href = r.get('href', '')
+                
+                if href and title and body:
+                    context_parts.append(f"- {title}: {body}")
+                    sources_info.append({
+                        'url': href,
+                        'title': title,
+                        'body': body
+                    })
+        
+        # Remove duplicates
+        seen = set()
+        unique_sources = []
+        for source in sources_info:
+            if source['url'] not in seen:
+                seen.add(source['url'])
+                unique_sources.append(source)
+        
+        return '\n'.join(context_parts[:8]), unique_sources[:6]
     except Exception as e:
         return f"Error en búsqueda: {str(e)}", []
 
 
+def evaluate_sources_quality(sources: list, topic: str, language: str) -> list:
+    """Evaluate sources for academic/professional credibility using Gemini."""
+    if not sources:
+        return []
+    
+    try:
+        sources_text = "\n".join([f"- {s['title']}: {s['url']}" for s in sources])
+        
+        if language == "Español":
+            prompt = f"""Analiza estas fuentes sobre el tema '{topic}' y clasifica cada una por credibilidad académica/profesional.
+
+Fuentes:
+{sources_text}
+
+Para cada fuente devuelve:
+1. TÍTULO de la fuente
+2. TIPO: [Estándar ISO | Journal Académico | Universidad | Organización Profesional | Manual Técnico | Otro]
+3. CREDIBILIDAD: [Muy Alta | Alta | Media | Baja]
+4. RAZÓN: Breve explicación
+
+Ordena de mayor a menor credibilidad. Devuelve solo la clasificación, sin análisis adicional."""
+        else:
+            prompt = f"""Analyze these sources about '{topic}' and classify each by academic/professional credibility.
+
+Sources:
+{sources_text}
+
+For each source return:
+1. TITLE of the source
+2. TYPE: [ISO Standard | Academic Journal | University | Professional Organization | Technical Manual | Other]
+3. CREDIBILITY: [Very High | High | Medium | Low]
+4. REASON: Brief explanation
+
+Order from highest to lowest credibility. Return only the classification, no additional analysis."""
+        
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
+        
+        # Parse and enrich sources with credibility info
+        if response.text:
+            lines = response.text.strip().split('\n')
+            evaluation_map = {}
+            
+            for i, line in enumerate(lines):
+                if i < len(sources):
+                    for j, source in enumerate(sources):
+                        if source['title'][:30] in line[:50]:
+                            # Extract credibility level from line
+                            if 'Muy Alta' in line or 'Very High' in line:
+                                source['credibility'] = 'Muy Alta' if language == "Español" else 'Very High'
+                                source['credibility_score'] = 4
+                            elif 'Alta' in line or 'High' in line:
+                                source['credibility'] = 'Alta' if language == "Español" else 'High'
+                                source['credibility_score'] = 3
+                            elif 'Media' in line or 'Medium' in line:
+                                source['credibility'] = 'Media' if language == "Español" else 'Medium'
+                                source['credibility_score'] = 2
+                            else:
+                                source['credibility'] = 'Aceptable' if language == "Español" else 'Acceptable'
+                                source['credibility_score'] = 1
+            
+            # Sort by credibility score
+            sources_sorted = sorted(sources, key=lambda x: x.get('credibility_score', 0), reverse=True)
+            return sources_sorted
+        
+        return sources
+    except Exception as e:
+        return sources
+
+
+def format_sources_professionally(sources: list, language: str) -> str:
+    """Format sources in professional academic style."""
+    if not sources:
+        return ""
+    
+    if language == "Español":
+        sources_label = "**Referencias Académicas y Profesionales:**"
+        lines = [sources_label]
+    else:
+        sources_label = "**Academic and Professional References:**"
+        lines = [sources_label]
+    
+    for i, source in enumerate(sources[:5], 1):  # Show max 5 sources
+        url = source.get('url', '')
+        title = source.get('title', '')
+        credibility = source.get('credibility', 'Fuente' if language == "Español" else 'Source')
+        
+        # Format as academic citation
+        lines.append(f"{i}. {title}")
+        lines.append(f"   • {credibility if language == 'Español' else f'Credibility: {credibility}'}")
+        lines.append(f"   • URL: {url}\n")
+    
+    return "\n".join(lines)
+
+
 def generate_linkedin_post(topic: str, context: str, sources: list, language: str) -> str:
-    """Generate LinkedIn post using Gemini AI."""
+    """Generate LinkedIn post using Gemini AI with academic source citations."""
     
     if language == "Español":
         lang_instruction = "español"
-        sources_label = "Fuentes"
         prompt = f"""Actúa como Ingeniero Senior de Rose Holm, experto en fijaciones industriales.
 
 Escribe un post profesional de LinkedIn sobre: {topic}
@@ -184,14 +304,16 @@ ESTRUCTURA DEL POST:
 2. **Problema**: Describe el desafío o problema técnico
 3. **Solución**: Explica la solución o enfoque técnico
 4. **Cierre**: Llamada a la acción o reflexión final
+5. **Fuentes Académicas**: Lista las fuentes profesionales utilizadas
 
 REGLA DE ORO: Escribe el resultado final EXCLUSIVAMENTE en {lang_instruction}.
 
 El tono debe ser profesional pero accesible, técnico pero no excesivamente académico.
-Incluye hashtags relevantes al final."""
+Incluye hashtags relevantes al final.
+
+Al final, incluye una sección de "Referencias Académicas y Profesionales" citando las fuentes."""
     else:
         lang_instruction = "English"
-        sources_label = "Sources"
         prompt = f"""Act as a Senior Engineer at Rose Holm, expert in industrial fasteners.
 
 Write a professional LinkedIn post about: {topic}
@@ -204,11 +326,14 @@ POST STRUCTURE:
 2. **Problem**: Describe the technical challenge or problem
 3. **Solution**: Explain the solution or technical approach
 4. **Closing**: Call to action or final reflection
+5. **Academic Sources**: List professional sources used
 
 GOLDEN RULE: Write the final result EXCLUSIVELY in {lang_instruction}.
 
 The tone should be professional but accessible, technical but not overly academic.
-Include relevant hashtags at the end."""
+Include relevant hashtags at the end.
+
+At the end, include an "Academic and Professional References" section citing the sources."""
 
     try:
         response = client.models.generate_content(
@@ -218,10 +343,13 @@ Include relevant hashtags at the end."""
         
         if response.text:
             post = response.text
+            
+            # Evaluate and add high-quality sources if available
             if sources:
-                post += f"\n\n---\n**{sources_label}:**\n"
-                for i, source in enumerate(sources[:3], 1):
-                    post += f"{i}. {source}\n"
+                evaluated_sources = evaluate_sources_quality(sources, topic, language)
+                formatted_sources = format_sources_professionally(evaluated_sources, language)
+                post += f"\n\n---\n{formatted_sources}"
+            
             return post
         return ""
     except Exception as e:
@@ -400,6 +528,52 @@ def apply_custom_css():
         font-size: 1rem;
         color: #1D1D1F;
     }
+    
+    .sources-section {
+        background-color: white;
+        border-left: 4px solid #0071E3;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        font-size: 0.9rem;
+    }
+    
+    .sources-section h3 {
+        margin-top: 0;
+        color: #0071E3;
+        font-size: 1.1rem;
+    }
+    
+    .source-item {
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #E5E5E7;
+    }
+    
+    .source-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .source-title {
+        font-weight: 600;
+        color: #1D1D1F;
+        margin-bottom: 0.5rem;
+    }
+    
+    .source-meta {
+        color: #6F6F77;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .source-url {
+        color: #0071E3;
+        text-decoration: none;
+        word-break: break-all;
+        font-size: 0.85rem;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -535,6 +709,11 @@ def main():
         if selected_topic and selected_topic.strip():
             with st.spinner(get_text('searching')):
                 context, sources = search_web(selected_topic)
+            
+            with st.spinner("Evaluando fuentes académicas..." if st.session_state.language == "Español" else "Evaluating academic sources..."):
+                # Evaluate sources for credibility
+                if sources:
+                    sources = evaluate_sources_quality(sources, selected_topic, st.session_state.language)
             
             with st.spinner(get_text('generating')):
                 post = generate_linkedin_post(
