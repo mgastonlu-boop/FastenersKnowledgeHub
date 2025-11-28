@@ -1,0 +1,57 @@
+"Actúa como desarrollador Python Senior. Vamos a actualizar la app 'Fasteners Knowledge Hub' para que sea Multilenguaje (Español/Inglés).
+
+LIBRERÍAS: streamlit, duckduckgo-search, google.generativeai.
+
+CONFIGURACIÓN BILINGÜE (UI):
+
+En la Sidebar, añade un radio button: 'Idioma / Language' con opciones ['Español', 'English'].
+
+Toda la interfaz (Títulos, Botones, Ayudas) debe cambiar dinámicamente según esta selección.
+
+Ejemplo: Si es Español -> Botón 'Investigar'. Si es English -> Botón 'Research'.
+
+LISTAS DE TEMAS (Hardcoded): Crea dos listas de temas estratégicos de Rose Holm, una para cada idioma:
+
+ES: ['Uniones Atornilladas ISO 898-1', 'Pernos Eólica Offshore', 'Corrosión Marina', 'Hidrógeno Verde', 'Fatiga de Materiales', 'Economía Circular'].
+
+EN: ['Bolted Joints ISO 898-1', 'Offshore Wind Bolts', 'Marine Corrosion', 'Green Hydrogen Stacks', 'Material Fatigue', 'Circular Economy in Fasteners'].
+
+FLUJO DE LA APP:
+
+--- FASE 1: INSPIRADOR (Brainstorming) ---
+
+Input: 'Sector/Tecnología' (Text in selected language).
+
+Botón: 'Sugerir Temas' / 'Suggest Topics'.
+
+Lógica: Envía el prompt a Gemini pidiendo 5 ideas en el idioma seleccionado.
+
+Guarda resultado en st.session_state.
+
+--- FASE 2: EDITOR (Selección) ---
+
+Selector de fuente (Radio):
+
+De ideas sugeridas (From suggestions).
+
+Lista Estratégica Rose Holm (Rose Holm Strategy List) -> Muestra la lista correspondiente al idioma elegido.
+
+Manual (Custom Topic).
+
+Botón Principal: '🔍 Investigar y Escribir' / '🔍 Research & Write'.
+
+--- FASE 3: MOTOR (Investigación + Redacción) --- Cuando se pulsa el botón principal:
+
+Búsqueda Web: Usa DDGS para buscar información técnica sobre el tema. (Nota: Busca siempre añadiendo términos en inglés 'technical engineering' para obtener mejores resultados técnicos, aunque el output final sea en español).
+
+Prompt a Gemini (El cambio clave): Genera el prompt dinámico según el idioma:
+
+Instrucción: 'Actúa como Ingeniero Senior de Rose Holm. Escribe un post de LinkedIn sobre: {tema}. Usa este contexto web: {contexto}.'
+
+REGLA DE ORO: 'Escribe el resultado final EXCLUSIVAMENTE en {IDIOMA_SELECCIONADO}.'
+
+Estructura: Título, Problema, Solución, Cierre y Lista de Fuentes ('Sources' o 'Fuentes').
+
+Output:
+
+Muestra el artículo generado."
