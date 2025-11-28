@@ -420,44 +420,54 @@ def apply_custom_css():
     }
     
     .stButton > button {
-        background-color: #0071E3 !important;
+        background: linear-gradient(135deg, #0071E3 0%, #0056b3 100%) !important;
         color: white !important;
         border: none !important;
-        border-radius: 10px !important;
-        padding: 0.85rem 1.8rem !important;
-        font-weight: 600 !important;
-        font-size: 0.98rem !important;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        box-shadow: 0 2px 8px rgba(0,113,227,0.25) !important;
-        letter-spacing: 0.3px !important;
+        border-radius: 12px !important;
+        padding: 0.9rem 2rem !important;
+        font-weight: 700 !important;
+        font-size: 0.99rem !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 4px 15px rgba(0,113,227,0.3) !important;
+        letter-spacing: 0.4px !important;
+        min-height: 44px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
     
     .stButton > button:hover {
-        background-color: #005FBF !important;
-        box-shadow: 0 8px 24px rgba(0,113,227,0.35) !important;
-        transform: translateY(-2px) !important;
+        background: linear-gradient(135deg, #005FBF 0%, #004099) !important;
+        box-shadow: 0 12px 32px rgba(0,113,227,0.45) !important;
+        transform: translateY(-3px) !important;
+        letter-spacing: 0.5px !important;
     }
     
     .stButton > button:active {
-        transform: scale(0.98);
+        transform: scale(0.97) !important;
+        box-shadow: 0 2px 8px rgba(0,113,227,0.25) !important;
     }
     
     .stTextInput > div > div > input,
     .stSelectbox > div > div > select,
     .stTextArea > div > div > textarea {
-        border-radius: 10px !important;
-        border: 2px solid #E5E5E7 !important;
-        font-size: 0.98rem !important;
-        padding: 0.8rem !important;
-        transition: all 0.2s ease !important;
+        border-radius: 12px !important;
+        border: 2px solid #D5D5D7 !important;
+        font-size: 0.99rem !important;
+        padding: 0.85rem 1rem !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        background-color: #FFFFFF !important;
+        min-height: 44px !important;
     }
     
     .stTextInput > div > div > input:focus,
     .stSelectbox > div > div > select:focus,
     .stTextArea > div > div > textarea:focus {
         border-color: #0071E3 !important;
-        box-shadow: 0 0 0 4px rgba(0,113,227,0.15) !important;
+        border-width: 2px !important;
+        box-shadow: 0 0 0 5px rgba(0,113,227,0.12), inset 0 0 0 0 rgba(0,113,227,0.05) !important;
         outline: none !important;
+        background-color: #FFFFFF !important;
     }
     
     .stRadio > div {
@@ -647,26 +657,38 @@ def main():
     st.markdown(f"### {get_text('phase1_header')}")
     st.markdown(f'<p class="phase-description">{get_text("phase1_desc")}</p>', unsafe_allow_html=True)
     
-    col1, col2 = st.columns([5, 1.2], gap="medium")
+    # Custom HTML for perfect alignment
+    st.markdown("""
+    <div style="display: flex; gap: 12px; align-items: flex-end;">
+        <div style="flex: 5;">
+    """, unsafe_allow_html=True)
     
-    with col1:
-        sector = st.text_input(
-            get_text('sector_input'),
-            placeholder=get_text('sector_placeholder'),
-            key='sector_input',
-            label_visibility="visible"
-        )
+    sector = st.text_input(
+        get_text('sector_input'),
+        placeholder=get_text('sector_placeholder'),
+        key='sector_input',
+        label_visibility="visible"
+    )
     
-    with col2:
-        st.write("")
-        st.write("")
-        if st.button(get_text('suggest_btn'), use_container_width=True, type="primary"):
-            if sector.strip():
-                with st.spinner(get_text('generating')):
-                    suggestions = generate_topic_suggestions(sector, st.session_state.language)
-                    if suggestions:
-                        st.session_state.suggestions = suggestions
-                        st.rerun()
+    st.markdown("""
+        </div>
+        <div style="flex: 1.2;">
+    """, unsafe_allow_html=True)
+    
+    button_clicked = st.button(get_text('suggest_btn'), use_container_width=True, type="primary")
+    
+    st.markdown("""
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    if button_clicked:
+        if sector.strip():
+            with st.spinner(get_text('generating')):
+                suggestions = generate_topic_suggestions(sector, st.session_state.language)
+                if suggestions:
+                    st.session_state.suggestions = suggestions
+                    st.rerun()
     
     if st.session_state.suggestions:
         st.info(get_text('suggestions_label'))
