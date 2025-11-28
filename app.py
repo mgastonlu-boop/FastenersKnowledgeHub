@@ -30,58 +30,64 @@ TOPICS_EN = [
 # UI translations
 TRANSLATIONS = {
     'Español': {
-        'title': '🔩 Fasteners Knowledge Hub',
-        'subtitle': 'Generador de Contenido para LinkedIn - Rose Holm',
-        'language_label': 'Idioma / Language',
-        'phase1_header': '💡 Fase 1: Inspirador (Brainstorming)',
-        'sector_input': 'Sector / Tecnología',
+        'title': 'Fasteners Knowledge Hub',
+        'subtitle': 'Generador de Contenido para LinkedIn',
+        'language_label': 'Idioma',
+        'phase1_header': 'Fase 1: Inspirador',
+        'phase1_desc': 'Genera ideas de temas basadas en tu sector',
+        'sector_input': 'Sector o Tecnología',
         'sector_placeholder': 'Ej: Energía eólica, Construcción naval, Automoción...',
         'suggest_btn': 'Sugerir Temas',
         'suggestions_label': 'Temas sugeridos:',
-        'phase2_header': '📝 Fase 2: Selección de Tema',
-        'source_label': 'Selecciona la fuente del tema:',
-        'source_suggestions': 'De ideas sugeridas',
-        'source_strategic': 'Lista Estratégica Rose Holm',
-        'source_custom': 'Tema Manual',
-        'select_suggestion': 'Selecciona un tema sugerido:',
-        'select_strategic': 'Selecciona un tema estratégico:',
-        'custom_topic': 'Escribe tu tema:',
+        'phase2_header': 'Fase 2: Selección',
+        'phase2_desc': 'Elige la fuente de tu tema',
+        'source_label': 'Fuente del tema',
+        'source_suggestions': 'Ideas sugeridas',
+        'source_strategic': 'Lista Estratégica',
+        'source_custom': 'Tema Personal',
+        'select_suggestion': 'Tema sugerido',
+        'select_strategic': 'Tema estratégico',
+        'custom_topic': 'Tu tema',
         'custom_placeholder': 'Ej: Tornillería para puentes offshore...',
-        'research_btn': '🔍 Investigar y Escribir',
-        'phase3_header': '📄 Fase 3: Artículo Generado',
+        'research_btn': 'Investigar y Escribir',
+        'phase3_header': 'Fase 3: Artículo',
         'searching': 'Buscando información técnica...',
         'generating': 'Generando artículo con IA...',
-        'no_suggestions': 'Primero genera sugerencias en la Fase 1',
-        'no_topic': 'Por favor, selecciona o escribe un tema',
-        'error_gemini': 'Error al conectar con Gemini. Verifica tu API Key.',
-        'sources_label': 'Fuentes'
+        'no_suggestions': 'Genera sugerencias en la Fase 1',
+        'no_topic': 'Selecciona o escribe un tema',
+        'error_gemini': 'Error al conectar con Gemini',
+        'sources_label': 'Fuentes',
+        'download_btn': 'Descargar'
     },
     'English': {
-        'title': '🔩 Fasteners Knowledge Hub',
-        'subtitle': 'LinkedIn Content Generator - Rose Holm',
-        'language_label': 'Idioma / Language',
-        'phase1_header': '💡 Phase 1: Brainstorming',
-        'sector_input': 'Sector / Technology',
+        'title': 'Fasteners Knowledge Hub',
+        'subtitle': 'LinkedIn Content Generator',
+        'language_label': 'Language',
+        'phase1_header': 'Phase 1: Inspiration',
+        'phase1_desc': 'Generate topic ideas based on your sector',
+        'sector_input': 'Sector or Technology',
         'sector_placeholder': 'E.g.: Wind energy, Shipbuilding, Automotive...',
         'suggest_btn': 'Suggest Topics',
         'suggestions_label': 'Suggested topics:',
-        'phase2_header': '📝 Phase 2: Topic Selection',
-        'source_label': 'Select topic source:',
-        'source_suggestions': 'From suggestions',
-        'source_strategic': 'Rose Holm Strategy List',
+        'phase2_header': 'Phase 2: Selection',
+        'phase2_desc': 'Choose your topic source',
+        'source_label': 'Topic Source',
+        'source_suggestions': 'Suggested Ideas',
+        'source_strategic': 'Strategic List',
         'source_custom': 'Custom Topic',
-        'select_suggestion': 'Select a suggested topic:',
-        'select_strategic': 'Select a strategic topic:',
-        'custom_topic': 'Write your topic:',
+        'select_suggestion': 'Suggested topic',
+        'select_strategic': 'Strategic topic',
+        'custom_topic': 'Your topic',
         'custom_placeholder': 'E.g.: Bolts for offshore bridges...',
-        'research_btn': '🔍 Research & Write',
-        'phase3_header': '📄 Phase 3: Generated Article',
+        'research_btn': 'Research & Write',
+        'phase3_header': 'Phase 3: Article',
         'searching': 'Searching for technical information...',
         'generating': 'Generating article with AI...',
-        'no_suggestions': 'First generate suggestions in Phase 1',
-        'no_topic': 'Please select or write a topic',
-        'error_gemini': 'Error connecting to Gemini. Check your API Key.',
-        'sources_label': 'Sources'
+        'no_suggestions': 'Generate suggestions in Phase 1',
+        'no_topic': 'Select or write a topic',
+        'error_gemini': 'Error connecting to Gemini',
+        'sources_label': 'Sources',
+        'download_btn': 'Download'
     }
 }
 
@@ -223,12 +229,191 @@ Include relevant hashtags at the end."""
         return ""
 
 
+def apply_custom_css():
+    """Apply custom CSS for Apple-like design."""
+    st.markdown("""
+    <style>
+    :root {
+        --primary: #0071E3;
+        --text: #1D1D1F;
+        --text-light: #6F6F77;
+        --bg-light: #F5F5F7;
+        --border: #D5D5D7;
+    }
+    
+    * {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    }
+    
+    body {
+        background-color: #FFFFFF;
+    }
+    
+    .main {
+        background-color: #FFFFFF;
+    }
+    
+    .sidebar .sidebar-content {
+        background-color: #F5F5F7;
+    }
+    
+    h1, h2, h3 {
+        color: #1D1D1F;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+    }
+    
+    h1 {
+        font-size: 2.8rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    h2 {
+        font-size: 2rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    h3 {
+        font-size: 1.2rem;
+        margin-top: 1.5rem;
+    }
+    
+    .phase-description {
+        color: #6F6F77;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        font-weight: 400;
+    }
+    
+    .stButton > button {
+        background-color: #0071E3 !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 0.75rem 1.5rem !important;
+        font-weight: 500 !important;
+        font-size: 0.95rem !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+    }
+    
+    .stButton > button:hover {
+        background-color: #0056b3 !important;
+        box-shadow: 0 4px 12px rgba(0,113,227,0.3) !important;
+    }
+    
+    .stButton > button:active {
+        transform: scale(0.98);
+    }
+    
+    .stTextInput > div > div > input,
+    .stSelectbox > div > div > select,
+    .stTextArea > div > div > textarea {
+        border-radius: 8px !important;
+        border: 1px solid #D5D5D7 !important;
+        font-size: 0.95rem !important;
+    }
+    
+    .stTextInput > div > div > input:focus,
+    .stSelectbox > div > div > select:focus,
+    .stTextArea > div > div > textarea:focus {
+        border-color: #0071E3 !important;
+        box-shadow: 0 0 0 3px rgba(0,113,227,0.1) !important;
+    }
+    
+    .stRadio > div {
+        gap: 1.5rem;
+    }
+    
+    .stRadio > div > label {
+        color: #1D1D1F;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    .stSuccess {
+        background-color: #F5F5F7 !important;
+        border-left: 4px solid #34C759 !important;
+        border-radius: 8px !important;
+        padding: 1rem !important;
+    }
+    
+    .stWarning {
+        background-color: #F5F5F7 !important;
+        border-left: 4px solid #FF9500 !important;
+        border-radius: 8px !important;
+        padding: 1rem !important;
+    }
+    
+    .stError {
+        background-color: #F5F5F7 !important;
+        border-left: 4px solid #FF3B30 !important;
+        border-radius: 8px !important;
+        padding: 1rem !important;
+    }
+    
+    .stMarkdown {
+        color: #1D1D1F;
+    }
+    
+    .logo-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    
+    .divider {
+        height: 1px;
+        background: linear-gradient(to right, transparent, #D5D5D7, transparent);
+        margin: 1.5rem 0;
+    }
+    
+    .section-card {
+        background-color: #F5F5F7;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #E5E5E7;
+    }
+    
+    .topic-item {
+        background-color: white;
+        border: 1px solid #D5D5D7;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+    
+    .topic-item:hover {
+        border-color: #0071E3;
+        box-shadow: 0 2px 8px rgba(0,113,227,0.1);
+    }
+    
+    .article-content {
+        background-color: #F5F5F7;
+        border-radius: 12px;
+        padding: 2rem;
+        line-height: 1.8;
+        font-size: 1rem;
+        color: #1D1D1F;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+
 def main():
     st.set_page_config(
-        page_title="Fasteners Knowledge Hub",
+        page_title="Rose Holm - Fasteners Knowledge Hub",
         page_icon="🔩",
-        layout="wide"
+        layout="wide",
+        initial_sidebar_state="expanded"
     )
+    
+    # Apply custom CSS
+    apply_custom_css()
     
     if 'language' not in st.session_state:
         st.session_state.language = 'Español'
@@ -237,30 +422,45 @@ def main():
     if 'generated_post' not in st.session_state:
         st.session_state.generated_post = ""
     
+    # Sidebar
     with st.sidebar:
-        st.image("rose_holm_logo.png", width=150)
-        st.markdown("---")
+        # Logo
+        st.markdown('<div class="logo-container">', unsafe_allow_html=True)
+        st.image("rose_holm_logo.png", width=200)
+        st.markdown('</div>', unsafe_allow_html=True)
         
-        language = st.radio(
-            "Idioma / Language",
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+        
+        # Language selector
+        lang_choice = st.radio(
+            get_text('language_label'),
             options=['Español', 'English'],
             index=0 if st.session_state.language == 'Español' else 1,
-            key='lang_selector'
+            key='lang_selector',
+            horizontal=False
         )
         
-        if language != st.session_state.language:
-            st.session_state.language = language
+        if lang_choice != st.session_state.language:
+            st.session_state.language = lang_choice
             st.session_state.suggestions = []
             st.session_state.generated_post = ""
             st.rerun()
+        
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+        st.markdown("**Rose Holm Engineering**")
+        st.markdown("*Professional fastener solutions*")
     
-    st.title(get_text('title'))
-    st.markdown(f"*{get_text('subtitle')}*")
+    # Main content
+    st.markdown(f"# {get_text('title')}")
+    st.markdown(f"_{get_text('subtitle')}_", help="Powered by AI")
+    
     st.markdown("---")
     
-    st.header(get_text('phase1_header'))
+    # Phase 1: Brainstorming
+    st.markdown(f"### {get_text('phase1_header')}")
+    st.markdown(f'<p class="phase-description">{get_text("phase1_desc")}</p>', unsafe_allow_html=True)
     
-    col1, col2 = st.columns([3, 1])
+    col1, col2 = st.columns([4, 1], gap="small")
     
     with col1:
         sector = st.text_input(
@@ -270,8 +470,7 @@ def main():
         )
     
     with col2:
-        st.markdown("<br>", unsafe_allow_html=True)
-        if st.button(get_text('suggest_btn'), type="primary", use_container_width=True):
+        if st.button(get_text('suggest_btn'), use_container_width=True, type="primary"):
             if sector.strip():
                 with st.spinner(get_text('generating')):
                     suggestions = generate_topic_suggestions(sector, st.session_state.language)
@@ -280,13 +479,15 @@ def main():
                         st.rerun()
     
     if st.session_state.suggestions:
-        st.success(get_text('suggestions_label'))
+        st.info(get_text('suggestions_label'))
         for i, topic in enumerate(st.session_state.suggestions, 1):
-            st.markdown(f"**{i}.** {topic}")
+            st.markdown(f'<div class="topic-item"><strong>{i}.</strong> {topic}</div>', unsafe_allow_html=True)
     
     st.markdown("---")
     
-    st.header(get_text('phase2_header'))
+    # Phase 2: Selection
+    st.markdown(f"### {get_text('phase2_header')}")
+    st.markdown(f'<p class="phase-description">{get_text("phase2_desc")}</p>', unsafe_allow_html=True)
     
     source_options = [
         get_text('source_suggestions'),
@@ -297,7 +498,8 @@ def main():
     source_type = st.radio(
         get_text('source_label'),
         options=source_options,
-        horizontal=True
+        horizontal=True,
+        key='source_type'
     )
     
     selected_topic = None
@@ -306,7 +508,8 @@ def main():
         if st.session_state.suggestions:
             selected_topic = st.selectbox(
                 get_text('select_suggestion'),
-                options=st.session_state.suggestions
+                options=st.session_state.suggestions,
+                key='suggestion_select'
             )
         else:
             st.warning(get_text('no_suggestions'))
@@ -315,7 +518,8 @@ def main():
         strategic_topics = get_topics_list()
         selected_topic = st.selectbox(
             get_text('select_strategic'),
-            options=strategic_topics
+            options=strategic_topics,
+            key='strategic_select'
         )
     
     elif source_type == get_text('source_custom'):
@@ -327,7 +531,7 @@ def main():
     
     st.markdown("<br>", unsafe_allow_html=True)
     
-    if st.button(get_text('research_btn'), type="primary", use_container_width=True):
+    if st.button(get_text('research_btn'), use_container_width=True, type="primary"):
         if selected_topic and selected_topic.strip():
             with st.spinner(get_text('searching')):
                 context, sources = search_web(selected_topic)
@@ -345,17 +549,27 @@ def main():
         else:
             st.warning(get_text('no_topic'))
     
+    # Phase 3: Generated Article
     if st.session_state.generated_post:
         st.markdown("---")
-        st.header(get_text('phase3_header'))
-        st.markdown(st.session_state.generated_post)
+        st.markdown(f"### {get_text('phase3_header')}")
         
-        st.download_button(
-            label="📥 Download Post",
-            data=st.session_state.generated_post,
-            file_name="linkedin_post.md",
-            mime="text/markdown"
-        )
+        st.markdown(f'<div class="article-content">{st.session_state.generated_post}</div>', unsafe_allow_html=True)
+        
+        col1, col2 = st.columns(2)
+        with col1:
+            st.download_button(
+                label=f"📥 {get_text('download_btn')}",
+                data=st.session_state.generated_post,
+                file_name="linkedin_post.md",
+                mime="text/markdown",
+                use_container_width=True
+            )
+        with col2:
+            if st.button("🔄 Nueva búsqueda" if st.session_state.language == "Español" else "🔄 New Search", use_container_width=True):
+                st.session_state.generated_post = ""
+                st.session_state.suggestions = []
+                st.rerun()
 
 
 if __name__ == "__main__":
