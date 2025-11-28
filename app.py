@@ -703,7 +703,6 @@ def main():
     
     source_options = [
         get_text('source_suggestions'),
-        get_text('source_strategic'),
         get_text('source_custom')
     ]
     
@@ -725,14 +724,6 @@ def main():
             )
         else:
             st.warning(get_text('no_suggestions'))
-    
-    elif source_type == get_text('source_strategic'):
-        strategic_topics = get_topics_list()
-        selected_topic = st.selectbox(
-            get_text('select_strategic'),
-            options=strategic_topics,
-            key='strategic_select'
-        )
     
     elif source_type == get_text('source_custom'):
         selected_topic = st.text_input(
