@@ -392,19 +392,24 @@ def apply_custom_css():
     }
     
     h1 {
-        font-size: 2.8rem;
+        font-size: 3.2rem;
         margin-bottom: 0.5rem;
+        font-weight: 700;
+        letter-spacing: -0.8px;
     }
     
     h2 {
-        font-size: 2rem;
-        margin-top: 2rem;
-        margin-bottom: 1rem;
+        font-size: 2.2rem;
+        margin-top: 2.5rem;
+        margin-bottom: 1.2rem;
+        font-weight: 700;
     }
     
     h3 {
-        font-size: 1.2rem;
-        margin-top: 1.5rem;
+        font-size: 1.3rem;
+        margin-top: 2rem;
+        margin-bottom: 0.8rem;
+        font-weight: 600;
     }
     
     .phase-description {
@@ -418,17 +423,19 @@ def apply_custom_css():
         background-color: #0071E3 !important;
         color: white !important;
         border: none !important;
-        border-radius: 8px !important;
-        padding: 0.75rem 1.5rem !important;
-        font-weight: 500 !important;
-        font-size: 0.95rem !important;
-        transition: all 0.2s ease !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+        border-radius: 10px !important;
+        padding: 0.85rem 1.8rem !important;
+        font-weight: 600 !important;
+        font-size: 0.98rem !important;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 2px 8px rgba(0,113,227,0.25) !important;
+        letter-spacing: 0.3px !important;
     }
     
     .stButton > button:hover {
-        background-color: #0056b3 !important;
-        box-shadow: 0 4px 12px rgba(0,113,227,0.3) !important;
+        background-color: #005FBF !important;
+        box-shadow: 0 8px 24px rgba(0,113,227,0.35) !important;
+        transform: translateY(-2px) !important;
     }
     
     .stButton > button:active {
@@ -438,16 +445,19 @@ def apply_custom_css():
     .stTextInput > div > div > input,
     .stSelectbox > div > div > select,
     .stTextArea > div > div > textarea {
-        border-radius: 8px !important;
-        border: 1px solid #D5D5D7 !important;
-        font-size: 0.95rem !important;
+        border-radius: 10px !important;
+        border: 2px solid #E5E5E7 !important;
+        font-size: 0.98rem !important;
+        padding: 0.8rem !important;
+        transition: all 0.2s ease !important;
     }
     
     .stTextInput > div > div > input:focus,
     .stSelectbox > div > div > select:focus,
     .stTextArea > div > div > textarea:focus {
         border-color: #0071E3 !important;
-        box-shadow: 0 0 0 3px rgba(0,113,227,0.1) !important;
+        box-shadow: 0 0 0 4px rgba(0,113,227,0.15) !important;
+        outline: none !important;
     }
     
     .stRadio > div {
@@ -488,7 +498,9 @@ def apply_custom_css():
     .logo-container {
         display: flex;
         justify-content: center;
-        margin-bottom: 2rem;
+        margin-bottom: 2.5rem;
+        padding: 1rem 0;
+        border-bottom: 2px solid #E5E5E7;
     }
     
     .divider {
@@ -523,10 +535,11 @@ def apply_custom_css():
     .article-content {
         background-color: #F5F5F7;
         border-radius: 12px;
-        padding: 2rem;
-        line-height: 1.8;
-        font-size: 1rem;
+        padding: 2.5rem;
+        line-height: 1.9;
+        font-size: 1.02rem;
         color: #1D1D1F;
+        border: 1px solid #E5E5E7;
     }
     
     .sources-section {
@@ -600,7 +613,7 @@ def main():
     with st.sidebar:
         # Logo
         st.markdown('<div class="logo-container">', unsafe_allow_html=True)
-        st.image("rose_holm_logo.png", width=200)
+        st.image("rose_holm_logo.png", width=300)
         st.markdown('</div>', unsafe_allow_html=True)
         
         st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
@@ -634,16 +647,19 @@ def main():
     st.markdown(f"### {get_text('phase1_header')}")
     st.markdown(f'<p class="phase-description">{get_text("phase1_desc")}</p>', unsafe_allow_html=True)
     
-    col1, col2 = st.columns([4, 1], gap="small")
+    col1, col2 = st.columns([5, 1.2], gap="medium")
     
     with col1:
         sector = st.text_input(
             get_text('sector_input'),
             placeholder=get_text('sector_placeholder'),
-            key='sector_input'
+            key='sector_input',
+            label_visibility="visible"
         )
     
     with col2:
+        st.write("")
+        st.write("")
         if st.button(get_text('suggest_btn'), use_container_width=True, type="primary"):
             if sector.strip():
                 with st.spinner(get_text('generating')):
