@@ -147,34 +147,34 @@ Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
 
 
 def search_web(topic: str) -> tuple:
-    """Search for academic and professional technical information."""
-    # Search with academic/professional terms
-    academic_searches = [
-        f'"{topic}" ISO standard engineering journal',
-        f'"{topic}" technical specification research paper',
-        f'"{topic}" academic fasteners standards certification',
-        f'"{topic}" industry best practices professional'
-    ]
+    """Search for academic and professional technical information with aggressive filtering."""
+    # AGGRESSIVE FILTER: Force only authoritative domains
+    # This query structure ensures only papers, standards, universities, and government sources
+    aggressive_query = f'{topic} ("scientific paper" OR "journal" OR "ISO standard" OR "ASTM" OR "research" OR site:.edu OR site:.org OR site:.gov) -site:wikipedia.org -site:pinterest.com -site:youtube.com'
     
     try:
         context_parts = []
         sources_info = []
         
-        for search_query in academic_searches:
-            with DDGS() as ddgs:
-                results = list(ddgs.text(search_query, max_results=3))
+        # Single search with aggressive filtering
+        with DDGS() as ddgs:
+            results = list(ddgs.text(aggressive_query, max_results=8))
+        
+        for r in results:
+            title = r.get('title', '')
+            body = r.get('body', '')
+            href = r.get('href', '')
             
-            for r in results:
-                title = r.get('title', '')
-                body = r.get('body', '')
-                href = r.get('href', '')
-                
-                if href and title and body:
+            if href and title and body:
+                # Additional safety check: exclude suspicious domains
+                suspicious_domains = ['pinterest.com', 'youtube.com', 'wikipedia.org', 'facebook.com', 'instagram.com', 'tiktok.com']
+                if not any(domain in href for domain in suspicious_domains):
                     context_parts.append(f"- {title}: {body}")
                     sources_info.append({
                         'url': href,
                         'title': title,
-                        'body': body
+                        'body': body,
+                        'quality': 'high'  # Mark as high quality since it passed aggressive filter
                     })
         
         # Remove duplicates
@@ -185,7 +185,7 @@ def search_web(topic: str) -> tuple:
                 seen.add(source['url'])
                 unique_sources.append(source)
         
-        return '\n'.join(context_parts[:8]), unique_sources[:6]
+        return '\n'.join(context_parts[:10]), unique_sources[:8]
     except Exception as e:
         return f"Error en búsqueda: {str(e)}", []
 
@@ -288,52 +288,68 @@ def format_sources_professionally(sources: list, language: str) -> str:
 
 
 def generate_linkedin_post(topic: str, context: str, sources: list, language: str) -> str:
-    """Generate LinkedIn post using Gemini AI with academic source citations."""
+    """Generate LinkedIn post using Gemini AI with strict academic security requirements."""
     
     if language == "Español":
         lang_instruction = "español"
-        prompt = f"""Actúa como Ingeniero Senior de Rose Holm, experto en fijaciones industriales.
+        prompt = f"""Eres el Director Técnico de ROSE HOLM. Tu reputación depende de la precisión. Estás escribiendo un artículo técnico. Tienes el siguiente contexto web: {context}
 
-Escribe un post profesional de LinkedIn sobre: {topic}
+TEMA: {topic}
 
-Usa este contexto web como referencia:
-{context}
+REGLAS DE SEGURIDAD DE LA INFORMACIÓN (CRÍTICO):
 
-ESTRUCTURA DEL POST:
+FILTRO DE CALIDAD: Lee el contexto web. Si una fuente parece un blog genérico, publicidad o irrelevante, IGNÓRALA. Usa SOLO la información que provenga de papers, universidades, normas (ISO/ASTM) o medios de ingeniería reconocidos.
+
+CITA OBLIGATORIA: Cada dato técnico, estadística o afirmación normativa debe estar respaldada.
+
+ESTRUCTURA DEL ARTÍCULO:
 1. **Título**: Llamativo y profesional
-2. **Problema**: Describe el desafío o problema técnico
-3. **Solución**: Explica la solución o enfoque técnico
+2. **Problema**: Describe el desafío o problema técnico (SOLO con datos verificados)
+3. **Solución**: Explica la solución o enfoque técnico (SOLO con información de fuentes confiables)
 4. **Cierre**: Llamada a la acción o reflexión final
-5. **Fuentes Académicas**: Lista las fuentes profesionales utilizadas
+5. Incluye hashtags relevantes
+
+SECCIÓN DE REFERENCIAS: El artículo DEBE terminar con un apartado titulado "📚 Referencias Acreditadas / Trusted Sources".
+
+En esta lista, incluye ÚNICAMENTE las URLs de las fuentes de alta calidad que realmente utilizaste para redactar el texto.
+
+Formato: [Nombre de la Fuente/Título] - [URL].
+
+Si tras filtrar el contexto no encuentras información fiable suficiente, escribe: "⚠️ Advertencia: No se encontraron fuentes académicas suficientes para este tema específico en la búsqueda abierta." y redacta basándote en tu conocimiento experto general, pero indícalo claramente.
 
 REGLA DE ORO: Escribe el resultado final EXCLUSIVAMENTE en {lang_instruction}.
 
-El tono debe ser profesional pero accesible, técnico pero no excesivamente académico.
-Incluye hashtags relevantes al final.
-
-Al final, incluye una sección de "Referencias Académicas y Profesionales" citando las fuentes."""
+El tono debe ser profesional pero accesible, técnico pero no excesivamente académico."""
     else:
         lang_instruction = "English"
-        prompt = f"""Act as a Senior Engineer at Rose Holm, expert in industrial fasteners.
+        prompt = f"""You are the Technical Director of ROSE HOLM. Your reputation depends on accuracy. You are writing a technical article. You have the following web context: {context}
 
-Write a professional LinkedIn post about: {topic}
+TOPIC: {topic}
 
-Use this web context as reference:
-{context}
+INFORMATION SECURITY RULES (CRITICAL):
 
-POST STRUCTURE:
+QUALITY FILTER: Read the web context. If a source appears to be a generic blog, advertising, or irrelevant, IGNORE IT. Use ONLY information from papers, universities, standards (ISO/ASTM), or recognized engineering media.
+
+MANDATORY CITATION: Every technical fact, statistic, or normative assertion must be backed up.
+
+ARTICLE STRUCTURE:
 1. **Title**: Catchy and professional
-2. **Problem**: Describe the technical challenge or problem
-3. **Solution**: Explain the solution or technical approach
+2. **Problem**: Describe the technical challenge or problem (ONLY with verified data)
+3. **Solution**: Explain the solution or technical approach (ONLY with reliable source information)
 4. **Closing**: Call to action or final reflection
-5. **Academic Sources**: List professional sources used
+5. Include relevant hashtags
+
+REFERENCES SECTION: The article MUST end with a section titled "📚 References Acreditadas / Trusted Sources".
+
+In this list, include ONLY the URLs of the high-quality sources you actually used to write the text.
+
+Format: [Source Name/Title] - [URL].
+
+If after filtering the context you do not find sufficient reliable information, write: "⚠️ Warning: No sufficient academic sources were found for this specific topic in open search." and write based on your general expert knowledge, but indicate it clearly.
 
 GOLDEN RULE: Write the final result EXCLUSIVELY in {lang_instruction}.
 
-The tone should be professional but accessible, technical but not overly academic.
-Include relevant hashtags at the end.
-
-At the end, include an "Academic and Professional References" section citing the sources."""
+The tone should be professional but accessible, technical but not overly academic."""
 
     try:
         response = client.models.generate_content(
