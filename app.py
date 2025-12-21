@@ -105,10 +105,11 @@ def get_topics_list() -> list:
 
 
 def validate_topic_availability(topic: str) -> bool:
-    """Check if a topic has at least one academic source available."""
+    """Check if a topic has at least one credible source available (academic + industrial)."""
     try:
-        # Quick test search with strict academic filter
-        test_query = f'{topic} ("scientific paper" OR "ISO" OR "ASTM" OR site:.edu OR site:.org)'
+        # Expanded search to include industrial and technical sources
+        # Now includes: technical articles, white papers, engineering magazines, case studies, standards, specifications, journals
+        test_query = f'{topic} ("technical article" OR "white paper" OR "engineering magazine" OR "case study" OR "standard" OR "specification" OR "journal") -site:pinterest.* -site:youtube.* -site:reddit.com -site:quora.com'
         with DDGS() as ddgs:
             results = list(ddgs.text(test_query, max_results=1))
         # Return True if at least 1 result found, False otherwise
@@ -340,9 +341,23 @@ TEMA: {topic}
 
 REGLAS DE SEGURIDAD DE LA INFORMACIÓN (CRÍTICO):
 
-FILTRO DE CALIDAD: Lee el contexto web. Si una fuente parece un blog genérico, publicidad o irrelevante, IGNÓRALA. Usa SOLO la información que provenga de papers, universidades, normas (ISO/ASTM) o medios de ingeniería reconocidos.
+FUENTES ACREDITADAS - ACEPTA:
+- Revistas del sector técnico (ej: Fastener + Fixing, Wind Systems, Metalworking World)
+- White Papers técnicos de empresas líderes o asociaciones profesionales
+- Portales de noticias de ingeniería especializados
+- Normativas y Papers académicos (ISO, ASTM, universidades)
+- Especificaciones técnicas de fabricantes reconocidos
+- Estudios de casos de ingeniería documentados
 
-CITA OBLIGATORIA: Cada dato técnico, estadística o afirmación normativa debe estar respaldada.
+DESCARTA ÚNICAMENTE:
+- Blogs personales no verificables
+- Foros de discusión (Reddit, Quora)
+- Redes sociales
+- Publicidad disfrazada
+
+FILTRO DE CALIDAD: Lee el contexto web cuidadosamente. Si una fuente es de una revista técnica reconocida, un portal industrial o un white paper, ÚSALA y CÍTALA.
+
+CITA OBLIGATORIA: Cada dato técnico, estadística o afirmación normativa debe estar respaldada por una fuente acreditada.
 
 ESTRUCTURA DEL ARTÍCULO:
 1. **Título**: Llamativo y profesional
@@ -355,9 +370,9 @@ SECCIÓN DE REFERENCIAS: El artículo DEBE terminar con un apartado titulado "�
 
 En esta lista, incluye ÚNICAMENTE las URLs de las fuentes de alta calidad que realmente utilizaste para redactar el texto.
 
-Formato: [Nombre de la Fuente/Título] - [URL].
+Formato: [Nombre de la Fuente/Revista/Portal] - [URL].
 
-Si tras filtrar el contexto no encuentras información fiable suficiente, escribe: "⚠️ Advertencia: No se encontraron fuentes académicas suficientes para este tema específico en la búsqueda abierta." y redacta basándote en tu conocimiento experto general, pero indícalo claramente.
+Si tras filtrar el contexto no encuentras información fiable suficiente de fuentes acreditadas, escribe: "⚠️ Advertencia: Se encontró información limitada de fuentes acreditadas para este tema específico." y redacta basándote en tu conocimiento experto general, pero indícalo claramente.
 
 REGLA DE ORO: Escribe el resultado final EXCLUSIVAMENTE en {lang_instruction}.
 
@@ -370,9 +385,23 @@ TOPIC: {topic}
 
 INFORMATION SECURITY RULES (CRITICAL):
 
-QUALITY FILTER: Read the web context. If a source appears to be a generic blog, advertising, or irrelevant, IGNORE IT. Use ONLY information from papers, universities, standards (ISO/ASTM), or recognized engineering media.
+ACCREDITED SOURCES - ACCEPT:
+- Industry technical magazines (e.g., Fastener + Fixing, Wind Systems, Metalworking World)
+- Technical white papers from leading companies or professional associations
+- Specialized engineering news portals
+- Standards and academic papers (ISO, ASTM, universities)
+- Specifications from recognized manufacturers
+- Documented engineering case studies
 
-MANDATORY CITATION: Every technical fact, statistic, or normative assertion must be backed up.
+DISCARD ONLY:
+- Unverifiable personal blogs
+- Discussion forums (Reddit, Quora)
+- Social media
+- Disguised advertising
+
+QUALITY FILTER: Read the web context carefully. If a source is from a recognized technical magazine, an industrial portal, or a white paper, USE IT and CITE IT.
+
+MANDATORY CITATION: Every technical fact, statistic, or normative assertion must be backed by an accredited source.
 
 ARTICLE STRUCTURE:
 1. **Title**: Catchy and professional
@@ -385,9 +414,9 @@ REFERENCES SECTION: The article MUST end with a section titled "📚 References 
 
 In this list, include ONLY the URLs of the high-quality sources you actually used to write the text.
 
-Format: [Source Name/Title] - [URL].
+Format: [Source Name/Magazine/Portal] - [URL].
 
-If after filtering the context you do not find sufficient reliable information, write: "⚠️ Warning: No sufficient academic sources were found for this specific topic in open search." and write based on your general expert knowledge, but indicate it clearly.
+If after filtering the context you do not find sufficient reliable information from accredited sources, write: "⚠️ Warning: Limited information found from accredited sources for this specific topic." and write based on your general expert knowledge, but indicate it clearly.
 
 GOLDEN RULE: Write the final result EXCLUSIVELY in {lang_instruction}.
 
