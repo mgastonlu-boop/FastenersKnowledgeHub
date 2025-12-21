@@ -104,21 +104,41 @@ def get_topics_list() -> list:
     return TOPICS_ES if lang == 'Español' else TOPICS_EN
 
 
+def validate_topic_availability(topic: str) -> bool:
+    """Check if a topic has at least one academic source available."""
+    try:
+        # Quick test search with strict academic filter
+        test_query = f'{topic} ("scientific paper" OR "ISO" OR "ASTM" OR site:.edu OR site:.org)'
+        with DDGS() as ddgs:
+            results = list(ddgs.text(test_query, max_results=1))
+        # Return True if at least 1 result found, False otherwise
+        return len(results) > 0
+    except Exception:
+        return False
+
+
 def generate_topic_suggestions(sector: str, language: str) -> list:
-    """Generate 5 topic suggestions using Gemini AI."""
+    """Generate validated topic suggestions using Gemini AI with availability checking."""
     lang_instruction = "español" if language == "Español" else "English"
     
+    # PASO 1: Generate 10 candidates (silently)
     prompt = f"""Actúa como experto en ingeniería de fijaciones y tornillería industrial.
     
-Genera exactamente 5 ideas de temas técnicos para posts de LinkedIn sobre fijaciones/tornillería 
+Genera exactamente 10 ideas de temas técnicos para posts de LinkedIn sobre fijaciones/tornillería 
 relacionados con el sector: {sector}
+
+CRITERIOS ESTRICTOS:
+- Tecnologías establecidas y documentadas
+- Normativas ISO/ASTM conocidas
+- Problemas de Ingeniería documentados
+- Debe existir información académica disponible
 
 Los temas deben ser:
 - Técnicos y profesionales
 - Relevantes para ingenieros y profesionales del sector
 - Enfocados en problemas, soluciones o innovaciones
 
-IMPORTANTE: Escribe las 5 ideas EXCLUSIVAMENTE en {lang_instruction}.
+IMPORTANTE: Escribe las 10 ideas EXCLUSIVAMENTE en {lang_instruction}.
 Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
 
     try:
@@ -129,17 +149,39 @@ Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
         
         if response.text:
             lines = response.text.strip().split('\n')
-            topics = []
+            candidates = []
             for line in lines:
                 cleaned = line.strip()
                 if cleaned and any(c.isalpha() for c in cleaned):
-                    for prefix in ['1.', '2.', '3.', '4.', '5.', '1)', '2)', '3)', '4)', '5)', '-', '*']:
+                    for prefix in ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.', '1)', '2)', '3)', '4)', '5)', '6)', '7)', '8)', '9)', '10)', '-', '*']:
                         if cleaned.startswith(prefix):
                             cleaned = cleaned[len(prefix):].strip()
                             break
                     if cleaned:
-                        topics.append(cleaned)
-            return topics[:5]
+                        candidates.append(cleaned)
+            
+            # PASO 2: Validation Loop - Verify each candidate
+            validated_topics = []
+            
+            # Show status message
+            status_placeholder = st.empty()
+            
+            for i, candidate in enumerate(candidates):
+                # Update status
+                status_placeholder.info(f"🔍 Verificando disponibilidad de papers y normativas para cada sugerencia... ({i+1}/{len(candidates)})")
+                
+                # Check if this topic has academic sources
+                if validate_topic_availability(candidate):
+                    validated_topics.append(candidate)
+                    # Stop when we have 5 validated topics
+                    if len(validated_topics) >= 5:
+                        break
+            
+            # Clear status message
+            status_placeholder.empty()
+            
+            # Return validated topics (should be 5 or fewer if not enough candidates had sources)
+            return validated_topics
         return []
     except Exception as e:
         st.error(f"{get_text('error_gemini')}: {str(e)}")
@@ -700,11 +742,13 @@ def main():
     
     if button_clicked:
         if sector.strip():
-            with st.spinner(get_text('generating')):
+            with st.spinner('Analizando viabilidad académica de los temas sugeridos...' if st.session_state.language == "Español" else 'Analyzing academic viability of suggested topics...'):
                 suggestions = generate_topic_suggestions(sector, st.session_state.language)
                 if suggestions:
                     st.session_state.suggestions = suggestions
                     st.rerun()
+                else:
+                    st.warning("No se encontraron temas con fuentes académicas disponibles para este sector." if st.session_state.language == "Español" else "No topics with available academic sources were found for this sector.")
     
     if st.session_state.suggestions:
         st.info(get_text('suggestions_label'))
