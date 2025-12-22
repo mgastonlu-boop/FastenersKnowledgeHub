@@ -104,42 +104,21 @@ def get_topics_list() -> list:
     return TOPICS_ES if lang == 'Español' else TOPICS_EN
 
 
-def validate_topic_availability(topic: str) -> bool:
-    """Check if a topic has at least one credible source available (academic + industrial)."""
-    try:
-        # Expanded search to include industrial and technical sources
-        # Now includes: technical articles, white papers, engineering magazines, case studies, standards, specifications, journals
-        test_query = f'{topic} ("technical article" OR "white paper" OR "engineering magazine" OR "case study" OR "standard" OR "specification" OR "journal") -site:pinterest.* -site:youtube.* -site:reddit.com -site:quora.com'
-        with DDGS() as ddgs:
-            results = list(ddgs.text(test_query, max_results=1))
-        # Return True if at least 1 result found, False otherwise
-        return len(results) > 0
-    except Exception:
-        return False
-
-
 def generate_topic_suggestions(sector: str, language: str) -> list:
-    """Generate validated topic suggestions using Gemini AI with availability checking."""
+    """Generate 5 topic suggestions using Gemini AI."""
     lang_instruction = "español" if language == "Español" else "English"
     
-    # PASO 1: Generate 10 candidates (silently)
     prompt = f"""Actúa como experto en ingeniería de fijaciones y tornillería industrial.
     
-Genera exactamente 10 ideas de temas técnicos para posts de LinkedIn sobre fijaciones/tornillería 
+Genera exactamente 5 ideas de temas técnicos para posts de LinkedIn sobre fijaciones/tornillería 
 relacionados con el sector: {sector}
-
-CRITERIOS ESTRICTOS:
-- Tecnologías establecidas y documentadas
-- Normativas ISO/ASTM conocidas
-- Problemas de Ingeniería documentados
-- Debe existir información académica disponible
 
 Los temas deben ser:
 - Técnicos y profesionales
 - Relevantes para ingenieros y profesionales del sector
 - Enfocados en problemas, soluciones o innovaciones
 
-IMPORTANTE: Escribe las 10 ideas EXCLUSIVAMENTE en {lang_instruction}.
+IMPORTANTE: Escribe las 5 ideas EXCLUSIVAMENTE en {lang_instruction}.
 Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
 
     try:
@@ -150,39 +129,17 @@ Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
         
         if response.text:
             lines = response.text.strip().split('\n')
-            candidates = []
+            topics = []
             for line in lines:
                 cleaned = line.strip()
                 if cleaned and any(c.isalpha() for c in cleaned):
-                    for prefix in ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.', '1)', '2)', '3)', '4)', '5)', '6)', '7)', '8)', '9)', '10)', '-', '*']:
+                    for prefix in ['1.', '2.', '3.', '4.', '5.', '1)', '2)', '3)', '4)', '5)', '-', '*']:
                         if cleaned.startswith(prefix):
                             cleaned = cleaned[len(prefix):].strip()
                             break
                     if cleaned:
-                        candidates.append(cleaned)
-            
-            # PASO 2: Validation Loop - Verify each candidate
-            validated_topics = []
-            
-            # Show status message
-            status_placeholder = st.empty()
-            
-            for i, candidate in enumerate(candidates):
-                # Update status
-                status_placeholder.info(f"🔍 Verificando disponibilidad de papers y normativas para cada sugerencia... ({i+1}/{len(candidates)})")
-                
-                # Check if this topic has academic sources
-                if validate_topic_availability(candidate):
-                    validated_topics.append(candidate)
-                    # Stop when we have 5 validated topics
-                    if len(validated_topics) >= 5:
-                        break
-            
-            # Clear status message
-            status_placeholder.empty()
-            
-            # Return validated topics (should be 5 or fewer if not enough candidates had sources)
-            return validated_topics
+                        topics.append(cleaned)
+            return topics[:5]
         return []
     except Exception as e:
         st.error(f"{get_text('error_gemini')}: {str(e)}")
@@ -190,34 +147,34 @@ Devuelve solo la lista numerada de temas, sin explicaciones adicionales."""
 
 
 def search_web(topic: str) -> tuple:
-    """Search for academic and professional technical information with aggressive filtering."""
-    # AGGRESSIVE FILTER: Force only authoritative domains
-    # This query structure ensures only papers, standards, universities, and government sources
-    aggressive_query = f'{topic} ("scientific paper" OR "journal" OR "ISO standard" OR "ASTM" OR "research" OR site:.edu OR site:.org OR site:.gov) -site:wikipedia.org -site:pinterest.com -site:youtube.com'
+    """Search for academic and professional technical information."""
+    # Search with academic/professional terms
+    academic_searches = [
+        f'"{topic}" ISO standard engineering journal',
+        f'"{topic}" technical specification research paper',
+        f'"{topic}" academic fasteners standards certification',
+        f'"{topic}" industry best practices professional'
+    ]
     
     try:
         context_parts = []
         sources_info = []
         
-        # Single search with aggressive filtering
-        with DDGS() as ddgs:
-            results = list(ddgs.text(aggressive_query, max_results=8))
-        
-        for r in results:
-            title = r.get('title', '')
-            body = r.get('body', '')
-            href = r.get('href', '')
+        for search_query in academic_searches:
+            with DDGS() as ddgs:
+                results = list(ddgs.text(search_query, max_results=3))
             
-            if href and title and body:
-                # Additional safety check: exclude suspicious domains
-                suspicious_domains = ['pinterest.com', 'youtube.com', 'wikipedia.org', 'facebook.com', 'instagram.com', 'tiktok.com']
-                if not any(domain in href for domain in suspicious_domains):
+            for r in results:
+                title = r.get('title', '')
+                body = r.get('body', '')
+                href = r.get('href', '')
+                
+                if href and title and body:
                     context_parts.append(f"- {title}: {body}")
                     sources_info.append({
                         'url': href,
                         'title': title,
-                        'body': body,
-                        'quality': 'high'  # Mark as high quality since it passed aggressive filter
+                        'body': body
                     })
         
         # Remove duplicates
@@ -228,7 +185,7 @@ def search_web(topic: str) -> tuple:
                 seen.add(source['url'])
                 unique_sources.append(source)
         
-        return '\n'.join(context_parts[:10]), unique_sources[:8]
+        return '\n'.join(context_parts[:8]), unique_sources[:6]
     except Exception as e:
         return f"Error en búsqueda: {str(e)}", []
 
@@ -331,96 +288,52 @@ def format_sources_professionally(sources: list, language: str) -> str:
 
 
 def generate_linkedin_post(topic: str, context: str, sources: list, language: str) -> str:
-    """Generate LinkedIn post using Gemini AI with strict academic security requirements."""
+    """Generate LinkedIn post using Gemini AI with academic source citations."""
     
     if language == "Español":
         lang_instruction = "español"
-        prompt = f"""Eres el Director Técnico de ROSE HOLM. Tu reputación depende de la precisión. Estás escribiendo un artículo técnico. Tienes el siguiente contexto web: {context}
+        prompt = f"""Actúa como Ingeniero Senior de Rose Holm, experto en fijaciones industriales.
 
-TEMA: {topic}
+Escribe un post profesional de LinkedIn sobre: {topic}
 
-REGLAS DE SEGURIDAD DE LA INFORMACIÓN (CRÍTICO):
+Usa este contexto web como referencia:
+{context}
 
-FUENTES ACREDITADAS - ACEPTA:
-- Revistas del sector técnico (ej: Fastener + Fixing, Wind Systems, Metalworking World)
-- White Papers técnicos de empresas líderes o asociaciones profesionales
-- Portales de noticias de ingeniería especializados
-- Normativas y Papers académicos (ISO, ASTM, universidades)
-- Especificaciones técnicas de fabricantes reconocidos
-- Estudios de casos de ingeniería documentados
-
-DESCARTA ÚNICAMENTE:
-- Blogs personales no verificables
-- Foros de discusión (Reddit, Quora)
-- Redes sociales
-- Publicidad disfrazada
-
-FILTRO DE CALIDAD: Lee el contexto web cuidadosamente. Si una fuente es de una revista técnica reconocida, un portal industrial o un white paper, ÚSALA y CÍTALA.
-
-CITA OBLIGATORIA: Cada dato técnico, estadística o afirmación normativa debe estar respaldada por una fuente acreditada.
-
-ESTRUCTURA DEL ARTÍCULO:
+ESTRUCTURA DEL POST:
 1. **Título**: Llamativo y profesional
-2. **Problema**: Describe el desafío o problema técnico (SOLO con datos verificados)
-3. **Solución**: Explica la solución o enfoque técnico (SOLO con información de fuentes confiables)
+2. **Problema**: Describe el desafío o problema técnico
+3. **Solución**: Explica la solución o enfoque técnico
 4. **Cierre**: Llamada a la acción o reflexión final
-5. Incluye hashtags relevantes
-
-SECCIÓN DE REFERENCIAS: El artículo DEBE terminar con un apartado titulado "📚 Referencias Acreditadas / Trusted Sources".
-
-En esta lista, incluye ÚNICAMENTE las URLs de las fuentes de alta calidad que realmente utilizaste para redactar el texto.
-
-Formato: [Nombre de la Fuente/Revista/Portal] - [URL].
-
-Si tras filtrar el contexto no encuentras información fiable suficiente de fuentes acreditadas, escribe: "⚠️ Advertencia: Se encontró información limitada de fuentes acreditadas para este tema específico." y redacta basándote en tu conocimiento experto general, pero indícalo claramente.
+5. **Fuentes Académicas**: Lista las fuentes profesionales utilizadas
 
 REGLA DE ORO: Escribe el resultado final EXCLUSIVAMENTE en {lang_instruction}.
 
-El tono debe ser profesional pero accesible, técnico pero no excesivamente académico."""
+El tono debe ser profesional pero accesible, técnico pero no excesivamente académico.
+Incluye hashtags relevantes al final.
+
+Al final, incluye una sección de "Referencias Académicas y Profesionales" citando las fuentes."""
     else:
         lang_instruction = "English"
-        prompt = f"""You are the Technical Director of ROSE HOLM. Your reputation depends on accuracy. You are writing a technical article. You have the following web context: {context}
+        prompt = f"""Act as a Senior Engineer at Rose Holm, expert in industrial fasteners.
 
-TOPIC: {topic}
+Write a professional LinkedIn post about: {topic}
 
-INFORMATION SECURITY RULES (CRITICAL):
+Use this web context as reference:
+{context}
 
-ACCREDITED SOURCES - ACCEPT:
-- Industry technical magazines (e.g., Fastener + Fixing, Wind Systems, Metalworking World)
-- Technical white papers from leading companies or professional associations
-- Specialized engineering news portals
-- Standards and academic papers (ISO, ASTM, universities)
-- Specifications from recognized manufacturers
-- Documented engineering case studies
-
-DISCARD ONLY:
-- Unverifiable personal blogs
-- Discussion forums (Reddit, Quora)
-- Social media
-- Disguised advertising
-
-QUALITY FILTER: Read the web context carefully. If a source is from a recognized technical magazine, an industrial portal, or a white paper, USE IT and CITE IT.
-
-MANDATORY CITATION: Every technical fact, statistic, or normative assertion must be backed by an accredited source.
-
-ARTICLE STRUCTURE:
+POST STRUCTURE:
 1. **Title**: Catchy and professional
-2. **Problem**: Describe the technical challenge or problem (ONLY with verified data)
-3. **Solution**: Explain the solution or technical approach (ONLY with reliable source information)
+2. **Problem**: Describe the technical challenge or problem
+3. **Solution**: Explain the solution or technical approach
 4. **Closing**: Call to action or final reflection
-5. Include relevant hashtags
-
-REFERENCES SECTION: The article MUST end with a section titled "📚 References Acreditadas / Trusted Sources".
-
-In this list, include ONLY the URLs of the high-quality sources you actually used to write the text.
-
-Format: [Source Name/Magazine/Portal] - [URL].
-
-If after filtering the context you do not find sufficient reliable information from accredited sources, write: "⚠️ Warning: Limited information found from accredited sources for this specific topic." and write based on your general expert knowledge, but indicate it clearly.
+5. **Academic Sources**: List professional sources used
 
 GOLDEN RULE: Write the final result EXCLUSIVELY in {lang_instruction}.
 
-The tone should be professional but accessible, technical but not overly academic."""
+The tone should be professional but accessible, technical but not overly academic.
+Include relevant hashtags at the end.
+
+At the end, include an "Academic and Professional References" section citing the sources."""
 
     try:
         response = client.models.generate_content(
@@ -771,13 +684,11 @@ def main():
     
     if button_clicked:
         if sector.strip():
-            with st.spinner('Analizando viabilidad académica de los temas sugeridos...' if st.session_state.language == "Español" else 'Analyzing academic viability of suggested topics...'):
+            with st.spinner(get_text('generating')):
                 suggestions = generate_topic_suggestions(sector, st.session_state.language)
                 if suggestions:
                     st.session_state.suggestions = suggestions
                     st.rerun()
-                else:
-                    st.warning("No se encontraron temas con fuentes académicas disponibles para este sector." if st.session_state.language == "Español" else "No topics with available academic sources were found for this sector.")
     
     if st.session_state.suggestions:
         st.info(get_text('suggestions_label'))
